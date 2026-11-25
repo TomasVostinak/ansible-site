@@ -1,0 +1,12 @@
+---
+nfs_export_path: /srv/nfs/share
+nfs_export_owner: "1000"
+nfs_export_group: "1000"
+nfs_export_mode: "0770"
+
+nfs_allowed_clients:
+  - "2001:718:1c01:21:250:56ff:fe8e:f0/128"
+
+nfs_remote_server: "gloin.nti.tul.cz"
+nfs_remote_export: "/srv/nfs/share"
+nfs_client_mount_path: /mnt/gloin

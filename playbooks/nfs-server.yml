@@ -1,0 +1,57 @@
+---
+- name: Configure NFS server
+  hosts: medded
+  become: true
+
+  tasks:
+    - name: Install NFS server packages
+      ansible.builtin.dnf:
+        name: nfs-utils
+        state: present
+
+    - name: Create NFS export directory
+      ansible.builtin.file:
+        path: "{{ nfs_export_path }}"
+        state: directory
+        owner: "{{ nfs_export_owner }}"
+        group: "{{ nfs_export_group }}"
+        mode: "{{ nfs_export_mode }}"
+
+    - name: Enable NFS exports in SELinux
+      ansible.posix.seboolean:
+        name: nfs_export_all_rw
+        state: true
+        persistent: true
+
+    - name: Configure NFS exports
+      ansible.builtin.template:
+        src: ../templates/exports.j2
+        dest: /etc/exports
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload NFS exports
+
+    - name: Enable and start NFS server
+      ansible.builtin.service:
+        name: nfs-server
+        state: started
+        enabled: true
+
+    - name: Allow NFSv4 from esgaroth
+      ansible.posix.firewalld:
+        zone: home
+        rich_rule: >-
+          rule family="ipv6"
+          source address="2001:718:1c01:21:250:56ff:fe8e:f0/128"
+          port port="2049" protocol="tcp"
+          accept
+        state: enabled
+        permanent: true
+        immediate: true
+
+  handlers:
+    - name: Reload NFS exports
+      ansible.builtin.command:
+        cmd: exportfs -ra
+      changed_when: true

@@ -1,0 +1,24 @@
+---
+- name: Configure NFS client
+  hosts: medded
+  become: true
+
+  tasks:
+    - name: Install NFS client packages
+      ansible.builtin.dnf:
+        name: nfs-utils
+        state: present
+
+    - name: Create local mount directory
+      ansible.builtin.file:
+        path: "{{ nfs_client_mount_path }}"
+        state: directory
+        mode: "0755"
+
+    - name: Mount NFS share from gloin
+      ansible.posix.mount:
+        path: "{{ nfs_client_mount_path }}"
+        src: "{{ nfs_remote_server }}:{{ nfs_remote_export }}"
+        fstype: nfs
+        opts: rw,_netdev
+        state: mounted
