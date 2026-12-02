@@ -1,0 +1,37 @@
+---
+- name: Deploy Docker demo
+  hosts: medded
+  become: true
+
+  roles:
+    - docker
+
+  tasks:
+    - name: Install Python requests dependency
+      ansible.builtin.dnf:
+        name: python3-requests
+        state: present
+
+    - name: Ensure firewalld is running
+      ansible.builtin.service:
+        name: firewalld
+        state: started
+        enabled: true
+
+    - name: Allow HTTP demo port in TUL firewall zone
+      ansible.posix.firewalld:
+        zone: "{{ docker_demo_firewall_zone }}"
+        port: "{{ docker_demo_host_port }}/tcp"
+        state: enabled
+        permanent: true
+        immediate: true
+
+    - name: Start Docker test container
+      community.docker.docker_container:
+        name: "{{ docker_demo_container_name }}"
+        image: "{{ docker_demo_image }}"
+        state: started
+        restart_policy: unless-stopped
+        default_host_ip: ""
+        published_ports:
+          - "{{ docker_demo_host_port }}:{{ docker_demo_container_port }}"

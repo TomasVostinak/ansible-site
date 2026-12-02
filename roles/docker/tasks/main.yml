@@ -1,0 +1,47 @@
+---
+- name: Remove conflicting old Docker packages
+  ansible.builtin.dnf:
+    name: "{{ docker_engine_conflicting_packages }}"
+    state: absent
+
+- name: Import Docker GPG key
+  ansible.builtin.rpm_key:
+    key: "{{ docker_engine_gpg_key_url }}"
+    state: present
+
+- name: Add official Docker repository
+  ansible.builtin.get_url:
+    url: "{{ docker_engine_repository_url }}"
+    dest: "{{ docker_engine_repository_dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install Docker Engine packages
+  ansible.builtin.dnf:
+    name: "{{ docker_engine_packages }}"
+    state: present
+
+- name: Create Docker configuration directory
+  ansible.builtin.file:
+    path: /etc/docker
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Configure Docker daemon
+  ansible.builtin.template:
+    src: daemon.json.j2
+    dest: "{{ docker_engine_daemon_config_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+    validate: "dockerd --validate --config-file %s"
+  notify: Restart Docker
+
+- name: Enable and start Docker
+  ansible.builtin.service:
+    name: "{{ docker_engine_service }}"
+    state: started
+    enabled: true

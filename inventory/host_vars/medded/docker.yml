@@ -1,0 +1,8 @@
+---
+docker_demo_image: nginxdemos/hello:latest
+docker_demo_container_name: hello-demo
+
+docker_demo_host_port: 8080
+docker_demo_container_port: 80
+
+docker_demo_firewall_zone: home

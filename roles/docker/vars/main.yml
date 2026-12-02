@@ -1,0 +1,7 @@
+---
+docker_engine_repository_url: "https://download.docker.com/linux/rocky/docker-ce.repo"
+docker_engine_repository_dest: /etc/yum.repos.d/docker-ce.repo
+
+docker_engine_gpg_key_url: "https://download.docker.com/linux/rocky/gpg"
+
+docker_engine_daemon_config_path: /etc/docker/daemon.json

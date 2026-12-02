@@ -9,3 +9,4 @@
 - import_playbook: playbooks/samba.yml
 - import_playbook: playbooks/nfs-server.yml
 - import_playbook: playbooks/nfs-client.yml
+- import_playbook: playbooks/docker.yml
